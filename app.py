@@ -22,15 +22,18 @@ FEATURE_ORDER = [
     "TVOC (ppb)", "CO (ppm)", "Light Intensity (lux)", "Motion Detected", "Occupancy Count"
 ]
 
-def best_model_name():
-    if not METRICS:
+def best_model_name(predictions):
+    if not predictions:
         return None
-    return max(METRICS.items(), key=lambda kv: kv[1].get("accuracy", 0))[0]
+    return max(
+        predictions.items(),
+        key=lambda kv: kv[1].get("accuracy", 0)
+    )[0]
 
 @app.route("/", methods=["GET", "POST"])
 def index():
     predictions = {}
-    best_name = best_model_name()
+    best_name = None
     if request.method == "POST":
         try:
             inputs = {
@@ -52,6 +55,7 @@ def index():
                     "label": "Open" if y == 1 else "Closed",
                     "accuracy": METRICS.get(name, {}).get("accuracy", None)
                 }
+            best_name = best_model_name(predictions)
         except Exception as e:
             predictions = {"Error": {"label": str(e), "accuracy": None}}
     return render_template("index.html", predictions=predictions, metrics=METRICS, best_name=best_name)
