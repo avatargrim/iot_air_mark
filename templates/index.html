@@ -94,6 +94,14 @@
         {% else %}
             <h3 class="mt-4">ยังไม่มีข้อมูลโมเดลที่ดีที่สุด</h3>
         {% endif %}
+
+        <!-- แสดงผล Threshold -->
+        <h3 class="mt-4">เกณฑ์การเปิด/ปิดการระบายอากาศ:</h3>
+        <ul>
+            {% for feature, status in ventilation_status.items() %}
+                <li>{{ feature }}: {{ status }}</li>
+            {% endfor %}
+        </ul>
     {% endif %}
 
 </body>

@@ -22,6 +22,15 @@ FEATURE_ORDER = [
     "TVOC (ppb)", "CO (ppm)", "Light Intensity (lux)", "Motion Detected", "Occupancy Count"
 ]
 
+# Thresholds for prediction (for displaying the recommended values)
+THRESHOLDS = {
+    "Temperature (°C)": 30,  # Open ventilation if temperature > 30°C
+    "PM2.5 (µg/m³)": 50,     # Open ventilation if PM2.5 > 50 µg/m³
+    "CO2 (ppm)": 1000,        # Open ventilation if CO2 > 1000 ppm
+    "TVOC (ppb)": 300,        # Open ventilation if TVOC > 300 ppb
+    "CO (ppm)": 10,           # Open ventilation if CO > 10 ppm
+}
+
 def best_model_name(predictions):
     if not predictions:
         return None
@@ -34,6 +43,8 @@ def best_model_name(predictions):
 def index():
     predictions = {}
     best_name = None
+    ventilation_status = None
+    
     if request.method == "POST":
         try:
             inputs = {
@@ -56,9 +67,19 @@ def index():
                     "accuracy": METRICS.get(name, {}).get("accuracy", None)
                 }
             best_name = best_model_name(predictions)
+            
+            # Calculate the ventilation status based on the input values and thresholds
+            ventilation_status = {}
+            for feature, threshold in THRESHOLDS.items():
+                if inputs.get(feature) > threshold:
+                    ventilation_status[feature] = f"เปิดการระบายอากาศเมื่อค่า {feature} > {threshold}"
+                else:
+                    ventilation_status[feature] = f"ปิดการระบายอากาศเมื่อค่า {feature} <= {threshold}"
+            
         except Exception as e:
             predictions = {"Error": {"label": str(e), "accuracy": None}}
-    return render_template("index.html", predictions=predictions, metrics=METRICS, best_name=best_name)
+    
+    return render_template("index.html", predictions=predictions, metrics=METRICS, best_name=best_name, ventilation_status=ventilation_status)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=7860, debug=False)
