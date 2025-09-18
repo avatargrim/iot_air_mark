@@ -12,46 +12,13 @@
     <!-- ฟอร์มกรอกข้อมูล -->
     <form method="POST" class="mb-5">
         <div class="row g-3">
-            <div class="col-md-4">
-                <label class="form-label">Temperature (°C)</label>
-                <input type="number" step="0.1" name="Temperature" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Humidity (%)</label>
-                <input type="number" step="0.1" name="Humidity" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">CO2 (ppm)</label>
-                <input type="number" name="CO2" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">PM2.5 (µg/m³)</label>
-                <input type="number" name="PM25" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">PM10 (µg/m³)</label>
-                <input type="number" name="PM10" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">TVOC (ppb)</label>
-                <input type="number" name="TVOC" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">CO (ppm)</label>
-                <input type="number" step="0.1" name="CO" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Light Intensity (lux)</label>
-                <input type="number" name="Light" class="form-control" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Motion Detected</label>
-                <input type="number" name="Motion" class="form-control" min="0" max="1" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Occupancy Count</label>
-                <input type="number" name="Occupancy" class="form-control" required>
-            </div>
+            {% for feature, data in feature_descriptions.items() %}
+                <div class="col-md-4">
+                    <label class="form-label">{{ feature }}</label>
+                    <input type="number" step="0.1" name="{{ feature }}" class="form-control" required>
+                    <small class="form-text text-muted">{{ data.description }} (Threshold: {{ data.threshold }} {{ feature.split(' ')[-1] }})</small>
+                </div>
+            {% endfor %}
         </div>
         <button type="submit" class="btn btn-primary mt-4">Predict</button>
     </form>

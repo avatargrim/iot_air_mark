@@ -22,13 +22,33 @@ FEATURE_ORDER = [
     "TVOC (ppb)", "CO (ppm)", "Light Intensity (lux)", "Motion Detected", "Occupancy Count"
 ]
 
-# Thresholds for prediction (for displaying the recommended values)
-THRESHOLDS = {
-    "Temperature (°C)": 30,  # Open ventilation if temperature > 30°C
-    "PM2.5 (µg/m³)": 50,     # Open ventilation if PM2.5 > 50 µg/m³
-    "CO2 (ppm)": 1000,        # Open ventilation if CO2 > 1000 ppm
-    "TVOC (ppb)": 300,        # Open ventilation if TVOC > 300 ppb
-    "CO (ppm)": 10,           # Open ventilation if CO > 10 ppm
+# คำอธิบายของแต่ละตัวแปร และค่า Threshold ที่ใช้ในการเปิด/ปิดการระบายอากาศ
+FEATURE_DESCRIPTIONS = {
+    "Temperature (°C)": {
+        "description": "อุณหภูมิภายในห้อง ซึ่งอาจส่งผลต่อความสะดวกสบายของผู้ใช้งาน",
+        "threshold": 30,  # เปิดระบายอากาศถ้าอุณหภูมิสูงกว่า 30°C
+        "status": "เปิดการระบายอากาศเมื่ออุณหภูมิ > 30°C"
+    },
+    "PM2.5 (µg/m³)": {
+        "description": "ค่าฝุ่น PM2.5 ที่มีขนาดเล็กกว่า 2.5 ไมครอน ซึ่งส่งผลต่อสุขภาพ",
+        "threshold": 50,  # เปิดระบายอากาศถ้า PM2.5 สูงกว่า 50 µg/m³
+        "status": "เปิดการระบายอากาศเมื่อค่า PM2.5 > 50 µg/m³"
+    },
+    "CO2 (ppm)": {
+        "description": "ระดับคาร์บอนไดออกไซด์ในอากาศ ซึ่งถ้าสูงเกินไปอาจทำให้รู้สึกอึดอัด",
+        "threshold": 1000,  # เปิดระบายอากาศถ้า CO2 สูงกว่า 1000 ppm
+        "status": "เปิดการระบายอากาศเมื่อค่า CO2 > 1000 ppm"
+    },
+    "TVOC (ppb)": {
+        "description": "ระดับของสารเคมีที่ระเหยในอากาศที่อาจเป็นอันตรายต่อสุขภาพ",
+        "threshold": 300,  # เปิดระบายอากาศถ้า TVOC สูงกว่า 300 ppb
+        "status": "เปิดการระบายอากาศเมื่อค่า TVOC > 300 ppb"
+    },
+    "CO (ppm)": {
+        "description": "ระดับของก๊าซคาร์บอนมอนอกไซด์ในอากาศ ซึ่งอาจเป็นอันตรายหากระดับสูง",
+        "threshold": 10,  # เปิดระบายอากาศถ้า CO สูงกว่า 10 ppm
+        "status": "เปิดการระบายอากาศเมื่อค่า CO > 10 ppm"
+    },
 }
 
 def best_model_name(predictions):
@@ -70,16 +90,16 @@ def index():
             
             # Calculate the ventilation status based on the input values and thresholds
             ventilation_status = {}
-            for feature, threshold in THRESHOLDS.items():
-                if inputs.get(feature) > threshold:
-                    ventilation_status[feature] = f"เปิดการระบายอากาศเมื่อค่า {feature} > {threshold}"
+            for feature, threshold_data in FEATURE_DESCRIPTIONS.items():
+                if inputs.get(feature) > threshold_data["threshold"]:
+                    ventilation_status[feature] = f"เปิดการระบายอากาศเมื่อ {feature} > {threshold_data['threshold']}"
                 else:
-                    ventilation_status[feature] = f"ปิดการระบายอากาศเมื่อค่า {feature} <= {threshold}"
+                    ventilation_status[feature] = f"ปิดการระบายอากาศเมื่อ {feature} <= {threshold_data['threshold']}"
             
         except Exception as e:
             predictions = {"Error": {"label": str(e), "accuracy": None}}
     
-    return render_template("index.html", predictions=predictions, metrics=METRICS, best_name=best_name, ventilation_status=ventilation_status)
+    return render_template("index.html", predictions=predictions, metrics=METRICS, best_name=best_name, ventilation_status=ventilation_status, feature_descriptions=FEATURE_DESCRIPTIONS)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=7860, debug=False)
