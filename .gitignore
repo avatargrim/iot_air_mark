@@ -1,5 +1,0 @@
-*.csv
-*.joblib
-*.pkl
-models/
-__pycache__/
