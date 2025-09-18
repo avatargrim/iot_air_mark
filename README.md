@@ -1,7 +1,7 @@
 ---
-title: Iot Air Flask Hf V2
+title: Iot Air Flask Dashboard
 emoji: 😻
-colorFrom: green
+colorFrom: blue
 colorTo: pink
 sdk: docker
 pinned: false
